@@ -1,8 +1,15 @@
 import { Search, X } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
-const SearchBar = ({ onSearch, placeholder = "Search products..." }) => {
-  const [searchQuery, setSearchQuery] = useState('');
+const SearchBar = ({ onSearch, placeholder = "Search products...", searchQuery: externalSearchQuery }) => {
+  const [searchQuery, setSearchQuery] = useState(externalSearchQuery || '');
+  
+  // Sync with external searchQuery if provided
+  useEffect(() => {
+    if (externalSearchQuery !== undefined) {
+      setSearchQuery(externalSearchQuery);
+    }
+  }, [externalSearchQuery]);
 
   const handleSearch = (e) => {
     e.preventDefault();

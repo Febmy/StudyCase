@@ -1,7 +1,7 @@
 import { ShoppingCart, User, Heart, Menu, Search } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
-const Navbar = () => {
+const Navbar = ({ onSearchClick }) => {
   return (
     <nav className="bg-white shadow-sm sticky top-0 z-50">
       {/* Top Banner */}
@@ -14,7 +14,7 @@ const Navbar = () => {
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <Link to="/" className="flex items-center space-x-2">
-            <div className="text-2xl font-bold text-gray-900">Shopie</div>
+            <div className="text-2xl font-bold text-gray-900">ShopBizz</div>
           </Link>
 
           {/* Navigation Menu - Desktop */}
@@ -35,7 +35,10 @@ const Navbar = () => {
 
           {/* Right Icons */}
           <div className="flex items-center space-x-4">
-            <button className="p-2 hover:bg-gray-100 rounded-full transition-colors">
+            <button 
+              onClick={onSearchClick}
+              className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+            >
               <Search className="w-5 h-5 text-gray-600" />
             </button>
             <button className="p-2 hover:bg-gray-100 rounded-full transition-colors">

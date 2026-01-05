@@ -1,4 +1,4 @@
-import { ChevronDown, SlidersHorizontal } from 'lucide-react';
+import { ChevronDown, SlidersHorizontal, X } from 'lucide-react';
 import { useState, useEffect } from 'react';
 
 const FilterSection = ({ 
@@ -7,7 +7,9 @@ const FilterSection = ({
   onCategoryChange, 
   sortOption, 
   onSortChange,
-  totalProducts 
+  totalProducts,
+  onClearFilters,
+  hasSearchQuery = false
 }) => {
   const [isCategoryOpen, setIsCategoryOpen] = useState(false);
   const [isSortOpen, setIsSortOpen] = useState(false);
@@ -36,11 +38,14 @@ const FilterSection = ({
     };
   }, [isCategoryOpen, isSortOpen]);
 
+  // Check if any filters are active
+  const hasActiveFilters = selectedCategory !== 'all' || sortOption !== 'default' || hasSearchQuery;
+
   return (
     <div className="bg-white rounded-lg shadow-sm p-4 mb-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         {/* Left: Product Count & Category Filter */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4 flex-wrap">
           {/* Product Count */}
           <div className="text-sm text-gray-600">
             <span className="font-medium text-gray-900">{totalProducts}</span> products found
@@ -155,6 +160,17 @@ const FilterSection = ({
             </div>
           )}
         </div>
+
+        {/* Clear Filters Button */}
+        {hasActiveFilters && onClearFilters && (
+          <button
+            onClick={onClearFilters}
+            className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+          >
+            <X className="w-4 h-4" />
+            Clear Filters
+          </button>
+        )}
       </div>
     </div>
   );

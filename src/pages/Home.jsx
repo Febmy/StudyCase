@@ -1,12 +1,13 @@
 import { useState, useEffect } from 'react';
 import { productService } from '../services/api';
 import Navbar from '../components/Navbar';
-import SearchBar from '../components/SearchBar';
+import SearchModal from '../components/SearchModal';
 import FilterSection from '../components/FilterSection';
 import ProductCard from '../components/ProductCard';
 import { SkeletonGrid } from '../components/SkeletonCard';
 import Pagination from '../components/Pagination';
 import QuickViewModal from '../components/QuickViewModal';
+import Footer from '../components/Footer';
 import { AlertCircle } from 'lucide-react';
 
 const Home = () => {
@@ -19,6 +20,9 @@ const Home = () => {
   // Quick View Modal State
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+
+  // Search Modal State
+  const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
 
   // Filter & Sort States
   const [searchQuery, setSearchQuery] = useState('');
@@ -85,19 +89,25 @@ const Home = () => {
   // Handle Category Change
   const handleCategoryChange = async (category) => {
     setSelectedCategory(category);
+    setSearchQuery(''); // Reset search query when category changes
     setCurrentPage(1);
 
     try {
       setLoading(true);
+      setError(null);
       
       if (category === 'all') {
         const productsData = await productService.getAllProducts(100, 0);
         setProducts(productsData.products);
         applyFiltersAndSort(productsData.products, category, sortOption);
       } else {
-        const categoryProducts = await productService.getProductsByCategory(category);
+        // Ensure category is in the correct format (lowercase, with hyphens)
+        const categorySlug = typeof category === 'string' 
+          ? category.toLowerCase().replace(/\s+/g, '-')
+          : category;
+        const categoryProducts = await productService.getProductsByCategory(categorySlug);
         setProducts(categoryProducts.products);
-        applyFiltersAndSort(categoryProducts.products, category, sortOption);
+        applyFiltersAndSort(categoryProducts.products, categorySlug, sortOption);
       }
     } catch (err) {
       console.error('Category filter error:', err);
@@ -112,6 +122,27 @@ const Home = () => {
     setSortOption(option);
     setCurrentPage(1);
     applyFiltersAndSort(products, selectedCategory, option);
+  };
+
+  // Handle Clear All Filters
+  const handleClearFilters = async () => {
+    setSearchQuery('');
+    setSelectedCategory('all');
+    setSortOption('default');
+    setCurrentPage(1);
+
+    try {
+      setLoading(true);
+      setError(null);
+      const productsData = await productService.getAllProducts(100, 0);
+      setProducts(productsData.products);
+      setFilteredProducts(productsData.products);
+    } catch (err) {
+      console.error('Error clearing filters:', err);
+      setError('Failed to clear filters.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   // Apply Filters and Sorting
@@ -158,7 +189,7 @@ const Home = () => {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <Navbar />
+      <Navbar onSearchClick={() => setIsSearchModalOpen(true)} />
 
       {/* Hero Banner */}
       <div className="bg-gradient-to-r from-amber-100 to-orange-100 py-12">
@@ -185,11 +216,6 @@ const Home = () => {
 
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Search Bar */}
-        <div className="flex justify-center mb-6">
-          <SearchBar onSearch={handleSearch} />
-        </div>
-
         {/* Filter Section */}
         <FilterSection
           categories={categories}
@@ -198,6 +224,8 @@ const Home = () => {
           sortOption={sortOption}
           onSortChange={handleSortChange}
           totalProducts={filteredProducts.length}
+          onClearFilters={handleClearFilters}
+          hasSearchQuery={!!searchQuery}
         />
 
         {/* Error Message */}
@@ -246,6 +274,19 @@ const Home = () => {
         isOpen={isModalOpen}
         onClose={closeModal}
       />
+
+      {/* Search Modal */}
+      <SearchModal
+        isOpen={isSearchModalOpen}
+        onClose={() => setIsSearchModalOpen(false)}
+        onSearch={handleSearch}
+        onCategoryChange={handleCategoryChange}
+        products={products}
+        categories={categories}
+      />
+
+      {/* Footer */}
+      <Footer />
     </div>
   );
 };

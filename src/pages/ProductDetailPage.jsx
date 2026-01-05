@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { productService } from '../services/api';
 import Navbar from '../components/Navbar';
+import Footer from '../components/Footer';
 import { Star, Heart, ShoppingCart, Truck, Shield, ArrowLeft, Minus, Plus } from 'lucide-react';
 
 const ProductDetailPage = () => {
@@ -243,6 +244,9 @@ const ProductDetailPage = () => {
           )}
         </div>
       </div>
+
+      {/* Footer */}
+      <Footer />
     </div>
   );
 };
